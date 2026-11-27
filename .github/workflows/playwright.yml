@@ -18,8 +18,13 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
-      - run: npm test
-        if: ${{ secrets.BASE_URL != '' && secrets.API_URL != '' && secrets.ADMIN_EMAIL != '' && secrets.ADMIN_PASSWORD != '' && secrets.STUDENT_EMAIL != '' && secrets.STUDENT_PASSWORD != '' }}
+      - name: Run Playwright integration tests
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$API_URL" ] || [ -z "$ADMIN_EMAIL" ] || [ -z "$ADMIN_PASSWORD" ] || [ -z "$STUDENT_EMAIL" ] || [ -z "$STUDENT_PASSWORD" ]; then
+            echo "::notice::Skipping Playwright integration tests because required repository secrets are not configured."
+            exit 0
+          fi
+          npm test
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
           API_URL: ${{ secrets.API_URL }}
