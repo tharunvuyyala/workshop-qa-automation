@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -18,6 +19,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run typecheck
       - run: npm test
+        if: ${{ secrets.BASE_URL != '' && secrets.API_URL != '' && secrets.ADMIN_EMAIL != '' && secrets.ADMIN_PASSWORD != '' && secrets.STUDENT_EMAIL != '' && secrets.STUDENT_PASSWORD != '' }}
         env:
           BASE_URL: ${{ secrets.BASE_URL }}
           API_URL: ${{ secrets.API_URL }}
